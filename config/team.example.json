@@ -1,0 +1,19 @@
+{
+  "team": "example-team",
+  "orchestrator": "orchestrator",
+  "bots": [
+    { "name": "builder-bot", "role": "building" },
+    { "name": "research-bot", "role": "research" },
+    { "name": "feeds-bot", "role": "feeds" },
+    { "name": "security-review-bot", "role": "security-review" }
+  ],
+  "approval": {
+    "gated_actions": ["publish", "send", "install", "run_unattended", "release"],
+    "approver": "human:<name>",
+    "auto_approve": false
+  },
+  "records": {
+    "ledger_file": "LEDGER.md",
+    "queue_file": "approval-queue.json"
+  }
+}
