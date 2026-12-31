@@ -2,6 +2,10 @@
 
 A public preview of the pattern behind a multi-agent AI team: an orchestrator delegates work to purpose-built bots, each bot works in its own project folder with staged steps, bots hand off through shared project records, and every consequential action waits at an approval gate for human sign-off.
 
+![Architecture diagram: the orchestrator delegates to builder, research and feeds bots, each working in staged step folders and logging to a shared LEDGER.md; an independent security review bot reviews builds; actions the builder prepares wait at an approval gate for human sign-off, which approves or rejects them](docs/images/architecture.png)
+
+![Terminal capture of the demo: bots finish in their staged folders, a security review opens, a release waits at the approval gate, a bot is refused when it tries to approve its own work, a human signs off, and the shared project ledger is printed](docs/images/demo-terminal.png)
+
 > **Preview edition.** This repository shows the structure and the approval flow with stub workers and sample data. The production bots, their prompts, routing rules, and task logic are not included.
 
 ## What it does
