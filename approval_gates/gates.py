@@ -2,7 +2,7 @@
 
 A bot can prepare an action, but the action only moves to "approved" when a
 human records a decision for that exact action. There is no default approval
-and no timeout that approves on its own.
+and no timeout that approves on its own. A recorded decision is final.
 """
 
 from __future__ import annotations
@@ -13,7 +13,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # Action kinds that always need sign-off before they happen.
-GATED_KINDS = ("publish", "send", "install", "run_unattended", "release")
+GATED_KINDS = (
+    "publish", "send", "install", "run_unattended", "release",
+    "run_shell", "delete_file", "write_file", "read_file", "list_files",
+)
 
 PENDING = "pending_approval"
 APPROVED = "approved"
@@ -36,6 +39,9 @@ class Action:
     decided_at: str | None = None
     note: str | None = None
     prepared_at: str = field(default_factory=_now)
+    args: dict = field(default_factory=dict)
+    executed: bool = False
+    result: str | None = None
 
 
 class ApprovalGate:
@@ -48,18 +54,26 @@ class ApprovalGate:
             for row in json.loads(self.queue_path.read_text()):
                 self.actions[row["id"]] = Action(**row)
 
-    def prepare(self, kind: str, summary: str, prepared_by: str, project: str) -> Action:
+    def prepare(self, kind: str, summary: str, prepared_by: str, project: str,
+                args: dict | None = None) -> Action:
         if kind not in GATED_KINDS:
             raise ValueError(f"unknown action kind: {kind!r}; expected one of {GATED_KINDS}")
+        if prepared_by.startswith("human:"):
+            raise ValueError("actions are prepared by bots; humans decide them")
         action_id = f"A{len(self.actions) + 1:03d}"
-        action = Action(action_id, kind, summary, prepared_by, project)
+        action = Action(action_id, kind, summary, prepared_by, project, args=dict(args or {}))
         self.actions[action_id] = action
         self._save()
         return action
 
     def decide(self, action_id: str, approve: bool, decided_by: str, note: str | None = None) -> Action:
-        """Record a human decision. Only a named human reviewer may decide."""
-        if not decided_by or not decided_by.startswith("human:"):
+        """Record a decision. Only a named human may approve.
+
+        A deny-only policy (decided_by='policy:<name>') may reject, never approve.
+        """
+        is_human = bool(decided_by) and decided_by.startswith("human:")
+        is_deny_policy = bool(decided_by) and decided_by.startswith("policy:") and not approve
+        if not (is_human or is_deny_policy):
             raise PermissionError("decisions must be recorded by a human reviewer (decided_by='human:<name>')")
         action = self.actions[action_id]
         if action.status != PENDING:
@@ -72,7 +86,16 @@ class ApprovalGate:
         return action
 
     def can_execute(self, action_id: str) -> bool:
-        return self.actions[action_id].status == APPROVED
+        action = self.actions[action_id]
+        return action.status == APPROVED and not action.executed
+
+    def mark_executed(self, action_id: str, result: str) -> None:
+        if not self.can_execute(action_id):
+            raise PermissionError(f"{action_id} is not approved for execution")
+        action = self.actions[action_id]
+        action.executed = True
+        action.result = result[:500]
+        self._save()
 
     def pending(self) -> list[Action]:
         return [a for a in self.actions.values() if a.status == PENDING]
