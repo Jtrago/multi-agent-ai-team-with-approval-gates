@@ -2,7 +2,7 @@
 
 A small, working multi-agent workflow where **risky actions pause for a human to approve or deny in the terminal**. A planner splits a goal into steps, a researcher and a builder act through tools, and a reviewer checks the result. Safe tools (list, read, write inside the project folder) run right away. Gated tools (run a command, delete, publish, send) stop at an approval gate and only run if a human says yes to that exact call.
 
-It runs on a **local model through Ollama** or on an **offline mock backend**, so the tests, CI and the demo need no API key and no network.
+It runs on a **local model through Ollama or a Chat Completions server** or on an **offline mock backend**, so the tests, CI and the demo need no API key and no network.
 
 ![Terminal demo: the tools list marks run_shell, delete_file, publish and send as gated; a run plans three steps, the researcher and builder use safe tools, the human approves the run_shell check and denies the publish, the reviewer passes the run, and the queue shows A001 approved and executed and A002 rejected and not executed](docs/demo.gif)
 
@@ -37,6 +37,24 @@ approval-gates queue --project utils
 # List tools and which ones are gated
 approval-gates tools
 ```
+
+For llama.cpp, LM Studio or vLLM, supply the server's API base (including its
+path prefix) and the ID of the model it serves. For example, with a local server
+serving a model named `local`:
+
+```bash
+approval-gates run "Draft a checklist" --backend openai-compat \
+  --base-url http://127.0.0.1:8080/v1 --model local --deny-all
+```
+
+The default uses the same tolerant JSON parser as Ollama. Add `--json-mode` if
+the server supports `response_format={"type":"json_object"}`. A rejected request
+is never automatically resubmitted. No key is sent by default. If required, set
+a dedicated environment variable and pass its name with `--api-key-env LOCAL_MODEL_KEY`.
+
+Use HTTPS outside loopback. Choose a trusted server and model. The server receives
+the goal and agent context, which may include file contents, even with `--deny-all`.
+Approval gates apply to tool actions, not model requests.
 
 Useful flags: `--approver human:<name>` (name written to the ledger), `--deny-all` (reject every gated action without asking), `--report run.json` (machine-readable run report), `--config config/team.example.json` (add extra gates, for example gate `write_file` too), `--host` or `$OLLAMA_HOST` for a non-default Ollama URL.
 

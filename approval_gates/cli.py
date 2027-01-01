@@ -36,7 +36,12 @@ def _approver(args):
 def cmd_run(args) -> int:
     cfg = _load_config(args.config)
     extra = cfg.get("approval", {}).get("extra_gated_tools", [])
-    backend = make_backend(args.backend, args.model, args.host)
+    try:
+        backend = make_backend(args.backend, args.model, args.host, base_url=args.base_url,
+                               key_env=args.api_key_env, json_mode=args.json_mode)
+    except ValueError as exc:
+        print(f"Backend configuration: {exc}", file=sys.stderr)
+        return 2
     runtime = Runtime(Path(args.workdir), backend, _approver(args), project=args.project, extra_gated=extra)
     report = runtime.run(args.goal)
     if args.report:
@@ -91,8 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     run = sub.add_parser("run", help="run a goal through the agent team")
     run.add_argument("goal")
-    run.add_argument("--backend", choices=["mock", "ollama"], default="mock")
-    run.add_argument("--model", help="Ollama model name (default llama3.2)")
+    run.add_argument("--backend", choices=["mock", "ollama", "openai-compat"], default="mock")
+    run.add_argument("--model", help="model ID (required for openai-compat, Ollama defaults to llama3.2)")
+    run.add_argument("--base-url", help="Chat Completions API base, e.g. http://127.0.0.1:8080/v1")
+    run.add_argument("--api-key-env", help="name of the environment variable holding the optional key")
+    run.add_argument("--json-mode", action="store_true", help="request response_format=json_object")
     run.add_argument("--host", help="Ollama URL (default $OLLAMA_HOST or http://localhost:11434)")
     run.add_argument("--workdir", default=".", help="where projects/<project>/ is created")
     run.add_argument("--project", default="demo")
