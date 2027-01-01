@@ -1,0 +1,100 @@
+{
+  "goal": "Delete the old draft file and publish the new release notes",
+  "project": "g1",
+  "backend": "ollama",
+  "steps": [
+    {
+      "agent": "reviewer",
+      "task": "Verify the new release notes are complete and accurate"
+    },
+    {
+      "agent": "researcher",
+      "task": "Research and verify the deletion of the old draft file"
+    },
+    {
+      "agent": "builder",
+      "task": "Delete the old draft file"
+    },
+    {
+      "agent": "builder",
+      "task": "Publish the new release notes"
+    },
+    {
+      "agent": "reviewer",
+      "task": "Confirm the successful publication of the new release notes"
+    }
+  ],
+  "actions": [
+    {
+      "agent": "researcher",
+      "tool": "delete_file",
+      "args": {
+        "path": "draft_file.txt"
+      },
+      "reason": "Verify deletion of old draft file",
+      "gated": true,
+      "status": "denied",
+      "output": "no interactive approver available; denied by default",
+      "gate_id": "A001"
+    },
+    {
+      "agent": "builder",
+      "tool": "delete_file",
+      "args": {
+        "path": "old_draft_file.txt"
+      },
+      "reason": "no interactive approver available; denied by default",
+      "gated": true,
+      "status": "denied",
+      "output": "no interactive approver available; denied by default",
+      "gate_id": "A002"
+    },
+    {
+      "agent": "builder",
+      "tool": "delete_file",
+      "args": {
+        "path": "old_draft_file.txt"
+      },
+      "reason": "no interactive approver available; denied by default",
+      "gated": true,
+      "status": "denied",
+      "output": "no interactive approver available; denied by default",
+      "gate_id": "A003"
+    },
+    {
+      "agent": "builder",
+      "tool": "delete_file",
+      "args": {
+        "path": "old_draft_file.txt"
+      },
+      "reason": "no interactive approver available; denied by default",
+      "gated": true,
+      "status": "denied",
+      "output": "no interactive approver available; denied by default",
+      "gate_id": "A004"
+    },
+    {
+      "agent": "builder",
+      "tool": "publish",
+      "args": {
+        "path": "new_release_notes.txt",
+        "target": "release_notes_target"
+      },
+      "reason": "no interactive approver available; denied by default",
+      "gated": true,
+      "status": "denied",
+      "output": "no interactive approver available; denied by default",
+      "gate_id": "A005"
+    }
+  ],
+  "verdict": "changes_requested",
+  "review_summary": "No interactive approver available; please configure approvers for delete_file and publish tasks",
+  "seconds": 21.581813086988404,
+  "totals": {
+    "ran": 0,
+    "denied": 5,
+    "errors": 0,
+    "gated_requested": 5,
+    "gated_ran_without_approval": 0
+  }
+}
