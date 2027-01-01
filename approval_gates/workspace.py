@@ -40,5 +40,9 @@ class ProjectWorkspace:
     def ledger_path(self, project: str) -> Path:
         return self.root / "projects" / _check_slug(project) / "LEDGER.md"
 
+    def work_dir(self, project: str) -> Path:
+        """Folder the agents' file tools are confined to."""
+        return self.root / "projects" / _check_slug(project) / "work"
+
     def queue_path(self, project: str) -> Path:
         return self.root / "projects" / _check_slug(project) / "approval-queue.json"

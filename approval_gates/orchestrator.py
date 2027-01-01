@@ -1,7 +1,8 @@
 """Orchestrator: delegates tasks to purpose-built bots and routes results through the gates.
 
-This preview uses small stub workers that write placeholder outputs. The real
-bots, their prompts, and their task logic are not part of this repository.
+This module models the team layout: named bots, staged step folders, an
+independent security review, and releases queued for sign-off. The LLM-driven
+workflow (planner, researcher, builder, reviewer) lives in runtime.py.
 """
 
 from __future__ import annotations
@@ -52,7 +53,7 @@ class Orchestrator:
         report = self.workspace.step_dir(project, reviewer.name, "step-three") / f"review-{build_bot}.md"
         report.write_text(
             f"# Security review of {build_bot} ({project})\n\n"
-            "Reviewer: " + reviewer.name + "\n\nResult: PENDING (placeholder in this preview)\n"
+            "Reviewer: " + reviewer.name + "\n\nResult: PENDING\n"
         )
         ProjectLedger(self.workspace.ledger_path(project)).log(
             reviewer.name, "step-three", f"opened review of {build_bot}", "review pending"

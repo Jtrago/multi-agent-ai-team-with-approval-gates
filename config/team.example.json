@@ -2,15 +2,35 @@
   "team": "example-team",
   "orchestrator": "orchestrator",
   "bots": [
-    { "name": "builder-bot", "role": "building" },
-    { "name": "research-bot", "role": "research" },
-    { "name": "feeds-bot", "role": "feeds" },
-    { "name": "security-review-bot", "role": "security-review" }
+    {
+      "name": "builder-bot",
+      "role": "building"
+    },
+    {
+      "name": "research-bot",
+      "role": "research"
+    },
+    {
+      "name": "feeds-bot",
+      "role": "feeds"
+    },
+    {
+      "name": "security-review-bot",
+      "role": "security-review"
+    }
   ],
   "approval": {
-    "gated_actions": ["publish", "send", "install", "run_unattended", "release"],
+    "gated_actions": [
+      "publish",
+      "send",
+      "install",
+      "run_unattended",
+      "release"
+    ],
     "approver": "human:<name>",
-    "auto_approve": false
+    "auto_approve": false,
+    "extra_gated_tools": [],
+    "note": "run_shell, delete_file, publish and send are always gated; list extra tools here to gate them too"
   },
   "records": {
     "ledger_file": "LEDGER.md",

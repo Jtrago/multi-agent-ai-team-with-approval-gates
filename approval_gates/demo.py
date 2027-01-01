@@ -1,4 +1,4 @@
-"""Run the preview end to end with sample data: python -m approval_gates.demo"""
+"""Walk through the team layout with sample data: python -m approval_gates.demo"""
 
 from __future__ import annotations
 
